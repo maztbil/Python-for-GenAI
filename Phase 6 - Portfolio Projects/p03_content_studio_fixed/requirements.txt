@@ -1,0 +1,8 @@
+crewai[litellm]
+openai
+fastapi
+uvicorn[standard]
+pydantic>=2
+python-dotenv
+requests
+streamlit
