@@ -1,65 +1,43 @@
-# Modul Python GenAI
+# Python for GenAI
 
-Contoh Phase 3–6 mengikuti [Python for Gen AI](Python-for-Gen-AI---Guide-2026-01-05-10-23-4.pdf).
+Repository ini berisi kumpulan implementasi, latihan, dan proyek portofolio Generative AI menggunakan Python—mulai dari dasar Python untuk AI hingga sistem RAG, agen otonom, dan deployment aplikasi.
 
-| Phase | Isi |
+## Daftar Materi
+
+| Phase | Materi & Modul |
 |---|---|
-| [3](Phase%203%20-%20GenAI%20Libraries) | Modul 09–14. LangChain, LlamaIndex, vector database, Transformers, LangGraph, dan CrewAI. |
-| [4](Phase%204%20-%20RAG%20%26%20Memory%20Systems) | Modul 15–17. RAG, retrieval lanjutan, dan memory. |
-| [5](Phase%205%20-%20Deployment%20%26%20Production) | Modul 18–20. Streamlit, FastAPI, evaluasi, dan observability. |
-| [6](Phase%206%20-%20Portfolio%20Projects) | AI Research Assistant, Autonomous AI Agent, dan Multi-Agent Content Studio. |
+| [Phase 1 - Python Core for AI](Phase%201%20-%20Python%20Core%20for%20AI) | Modul 01–05. Dasar Python, struktur data, OOP, File I/O & Async API, NumPy, dan Pandas. |
+| [Phase 2 - LLM APIs & Prompting](Phase%202%20-%20LLM%20APIs%20%26%20Prompting) | Modul 06–08. OpenAI & Anthropic SDK, tool calling, vision, prompt engineering, embeddings, dan semantic search. |
+| [Phase 3 - GenAI Libraries](Phase%203%20-%20GenAI%20Libraries) | Modul 09–14. LangChain, LlamaIndex, vector database, Transformers, LangGraph, dan CrewAI. |
+| [Phase 4 - RAG & Memory Systems](Phase%204%20-%20RAG%20%26%20Memory%20Systems) | Modul 15–17. Fundamental RAG, retrieval lanjutan, dan manajemen memory. |
+| [Phase 5 - Deployment & Production](Phase%205%20-%20Deployment%20%26%20Production) | Modul 18–20. Streamlit, FastAPI, evaluasi, dan observability. |
+| [Phase 6 - Portfolio Projects](Phase%206%20-%20Portfolio%20Projects) | AI Research Assistant, Autonomous AI Agent, dan Multi-Agent Content Studio. |
 
-## Setup
+---
 
-Jalankan dari root repo di PowerShell. Contoh umum memakai virtual environment `.venv`. Modul 14 dan Project 03 memakai Python 3.13 dengan environment terpisah untuk CrewAI.
+## Penjelasan Setiap Phase
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-phase-3-6.txt
-py -3.13 -m venv .venv\guide_crewai
-.\.venv\guide_crewai\Scripts\python.exe -m pip install -r requirements-crewai.txt
-```
+### Phase 1 - Python Core for AI (Modul 01–05)
+Fondasi pemrograman Python yang difokuskan untuk kebutuhan pengembangan AI. Mencakup dasar sintaks, struktur data dan comprehensions, Object-Oriented Programming (OOP), pengelolaan file (CSV/JSON/TXT) serta pemanggilan API secara asinkron (`async/await`), hingga manipulasi data numerik dan tabular menggunakan **NumPy** dan **Pandas**.
 
-Simpan `OPENAI_API_KEY` dan `ANTHROPIC_API_KEY` di `.env`. Contoh Anthropic di Phase 3–6 memakai `https://api.llmsrelay.com` dengan model default `claude-opus-5`, sama seperti Phase 2. Jika kunci OpenAI berasal dari LLMSRelay, gunakan `OPENAI_BASE_URL=https://api.llmsrelay.com/v1`. Contoh Pinecone membutuhkan `PINECONE_API_KEY`. Weaviate memakai `WEAVIATE_URL` dan `WEAVIATE_API_KEY`, atau `WEAVIATE_LOCAL=1` untuk server lokal.
+### Phase 2 - LLM APIs & Prompting (Modul 06–08)
+Pengenalan interaksi langsung dengan model bahasa besar melalui **OpenAI SDK** dan **Anthropic SDK**. Materi meliputi streaming respons, manajemen token, *tool calling*, pemrosesan gambar (*vision*), teknik *prompt engineering* (system prompt, few-shot, Chain-of-Thought, structured output JSON), serta dasar **embeddings** dan **semantic search** menggunakan *cosine similarity*.
 
-## Menjalankan contoh
+### Phase 3 - GenAI Libraries (Modul 09–14)
+Eksplorasi ekosistem library dan framework populer untuk membangun aplikasi GenAI yang lebih terstruktur. Mencakup orkestrasi workflow dengan **LangChain** dan **LlamaIndex**, penyimpanan vektor di **Vector Database** (seperti Pinecone/Weaviate), penggunaan model open-source dengan **Hugging Face Transformers**, serta pembangunan sistem berbasis agen menggunakan **LangGraph** dan **CrewAI**.
 
-Buat referensi ke kedua interpreter sebelum berpindah folder.
+### Phase 4 - RAG & Memory Systems (Modul 15–17)
+Pendalaman arsitektur **Retrieval-Augmented Generation (RAG)** untuk menghubungkan LLM dengan data eksternal. Membahas teknik *chunking*, *indexing*, strategi *retrieval* lanjutan (seperti hybrid search dan reranking), serta manajemen **memory & state** (window memory, summary memory) agar percakapan AI tetap kontekstual.
 
-```powershell
-$repo = (Get-Location).Path
-$python = Join-Path $repo '.venv\Scripts\python.exe'
-$crewPython = Join-Path $repo '.venv\guide_crewai\Scripts\python.exe'
-```
+### Phase 5 - Deployment & Production (Modul 18–20)
+Tahap mengubah skrip AI menjadi aplikasi yang siap digunakan dan dipantau. Mencakup pembuatan antarmuka interaktif dengan **Streamlit**, pembangunan backend REST API menggunakan **FastAPI**, serta penerapan **evaluasi performa model** dan **observability** (logging, metrik, dan dashboard pemantauan).
 
-Phase 3 dan Phase 4 bisa dijalankan dari folder phase menggunakan nama modul Python. Contoh Phase 4 berikut mendemonstrasikan chunking tanpa API.
+### Phase 6 - Portfolio Projects
+Implementasi end-to-end dari seluruh materi sebelumnya ke dalam tiga proyek portofolio utama:
+* **AI Research Assistant (`p01_research_assistant`):** Aplikasi asisten riset berbasis RAG dengan antarmuka Streamlit untuk menelusuri dan merangkum dokumen.
+* **Autonomous AI Agent (`p02_autonomous_agent`):** Agen AI otonom berbasis FastAPI dan Streamlit yang dilengkapi kemampuan eksekusi tool (`python_repl`, `web_search`) dan manajemen sesi percakapan.
+* **Multi-Agent Content Studio (`p03_content_studio`):** Sistem kolaborasi multi-agen menggunakan CrewAI dengan backend FastAPI dan frontend Streamlit untuk memproduksi konten secara terstruktur.
 
-```powershell
-Set-Location (Join-Path $repo 'Phase 3 - GenAI Libraries')
-& $python -m module_09_langchain.poin_9_3_prompt_templates.prompt_templates
-& $crewPython .\module_14_crewai\sequential_crew.py
+---
 
-Set-Location (Join-Path $repo 'Phase 4 - RAG & Memory Systems')
-& $python -m module_15_rag_fundamentals.recursive_chunking
-```
-
-Contoh Streamlit, FastAPI, dan dashboard di Phase 5. Jalankan tiap server di terminalnya sendiri.
-
-```powershell
-Set-Location (Join-Path $repo 'Phase 5 - Deployment & Production')
-& $python -m streamlit run .\module_18_building_ai_apps_with_streamlit\poin_18_2_minimal_chat_app\chat_app.py
-& $python -m streamlit run .\module_20_evaluation_observability\poin_20_6_metrics_dashboard\metrics_dashboard.py
-
-Set-Location .\module_19_fastapi_for_genai_backends
-& $python -m uvicorn src.main:app --port 8000
-```
-
-Buka `/docs` pada port 8000 untuk mencoba endpoint FastAPI. Header `X-API-Key` untuk contoh lokal memakai `dev-key-123`. Atur `API_KEYS` untuk memakai kunci lain.
-
-Untuk Project 01, masuk ke `Phase 6 - Portfolio Projects\p01_research_assistant` dan jalankan `& $python -m streamlit run app.py`. Untuk Project 02 atau 03, masuk ke folder proyek dan jalankan perintahnya di dua terminal. Pakai port backend 8000 untuk satu proyek pada satu waktu.
-
-| Proyek | Terminal backend | Terminal frontend |
-|---|---|---|
-| Project 02 | `& $python -m uvicorn backend.main:app --port 8000` | `& $python -m streamlit run frontend/app.py` |
-| Project 03 | `& $crewPython -m uvicorn backend.main:app --port 8000` | `& $crewPython -m streamlit run frontend/app.py` |
-
-Di Project 02, `python_repl` menerima ekspresi aritmetika Python. `web_search` membaca katalog dokumentasi contoh. Riwayat percakapan dipisah per sesi selama proses backend aktif.
+Dokumentasi hasil eksekusi dari setiap tahap tersimpan di folder `gambar hasil Phase 1` sampai `gambar hasil Phase 6`.
