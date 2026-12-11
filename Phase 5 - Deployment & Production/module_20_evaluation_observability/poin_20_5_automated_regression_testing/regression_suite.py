@@ -1,9 +1,14 @@
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from module_20_evaluation_observability.poin_20_4_llm_as_judge_evaluation.llm_as_judge import (
+if not __package__:
+    # Add the Phase 5 directory for direct script execution.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from module_20_evaluation_observability.poin_20_4_llm_as_judge_evaluation.llm_as_judge import (  # noqa: E402
     RAGEvalCase,
     run_eval_suite,
 )

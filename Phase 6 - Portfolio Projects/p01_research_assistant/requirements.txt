@@ -1,0 +1,6 @@
+streamlit
+chromadb
+python-dotenv
+voyageai
+anthropic
+pdfplumber

@@ -1,0 +1,14 @@
+SEGO adalah aplikasi penghitung kalori makanan menggunakan
+Image Processing berbasis Convolutional Neural Network (CNN).
+
+SEGO menggunakan OpenCV untuk pemrosesan citra dan
+MobileNetV3Large untuk klasifikasi jenis makanan.
+
+Pengguna mengunggah foto makanan dan memasukkan berat
+makanan secara manual dalam satuan gram.
+
+Informasi nutrisi mengacu pada Tabel Komposisi Pangan
+Indonesia (TKPI).
+
+Sistem menampilkan estimasi kalori, protein, lemak,
+dan karbohidrat.

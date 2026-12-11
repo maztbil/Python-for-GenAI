@@ -1,9 +1,18 @@
 # metrics_dashboard.py - run with: streamlit run metrics_dashboard.py
+import subprocess
+import sys
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import streamlit as st
+from streamlit import runtime
+
+if __name__ == "__main__" and not runtime.exists():
+    # Running this file directly still needs a Streamlit server.
+    command = [sys.executable, "-m", "streamlit", "run", str(Path(__file__).resolve())]
+    raise SystemExit(subprocess.call([*command, *sys.argv[1:]]))
 
 st.set_page_config(page_title="GenAI Metrics", page_icon="📊", layout="wide")
 st.title("📊 GenAI System Metrics")

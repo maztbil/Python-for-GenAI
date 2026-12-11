@@ -1,9 +1,18 @@
 # frontend/app.py
 import json
 import os
+import subprocess
+import sys
+from pathlib import Path
 
 import requests
 import streamlit as st
+from streamlit import runtime
+
+if __name__ == "__main__" and not runtime.exists():
+    # Running this file directly still needs a Streamlit server.
+    command = [sys.executable, "-m", "streamlit", "run", str(Path(__file__).resolve())]
+    raise SystemExit(subprocess.call([*command, *sys.argv[1:]]))
 
 st.set_page_config(page_title="AI Agent", page_icon="🤖", layout="wide")
 st.title("🤖 Autonomous AI Agent")

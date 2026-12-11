@@ -1,14 +1,7 @@
 # src/retriever.py
-import os
 from dataclasses import dataclass
 
-from dotenv import load_dotenv
-from openai import OpenAI
 from src.indexer import ResearchIndex
-
-load_dotenv()
-
-EMBED_MODEL = "text-embedding-3-small"
 
 
 @dataclass
@@ -25,11 +18,9 @@ class Retriever:
 
     def __init__(self, index: "ResearchIndex"):
         self._index = index
-        self._embed_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
     def _embed(self, text: str) -> list[float]:
-        resp = self._embed_client.embeddings.create(model=EMBED_MODEL, input=[text])
-        return resp.data[0].embedding
+        return self._index.embed_query(text)
 
     def retrieve(
         self,
@@ -42,16 +33,23 @@ class Retriever:
         if self._index.total_chunks == 0:
             return []
 
+        where = {"source": {"$in": source_filter}} if source_filter else None
+        available = (
+            len(self._index._collection.get(where=where, include=[])["ids"])
+            if where else self._index.total_chunks
+        )
+        if available == 0 or k <= 0:
+            return []
         q_emb = self._embed(query)
-        n = min(k * 2, self._index.total_chunks)  # over-fetch then filter
+        n = min(k * 2, available)  # over-fetch then filter
 
         query_kwargs: dict = {
             "query_embeddings": [q_emb],
             "n_results": n,
             "include": ["documents", "distances", "metadatas"],
         }
-        if source_filter:
-            query_kwargs["where"] = {"source": {"$in": source_filter}}
+        if where:
+            query_kwargs["where"] = where
 
         results = self._index._collection.query(**query_kwargs)
         chunks = []
@@ -61,7 +59,7 @@ class Retriever:
             results["distances"][0],
             results["metadatas"][0],
         ):
-            score = round(1.0 - dist / 2.0, 4)  # cosine distance → similarity
+            score = round(max(-1.0, min(1.0, 1.0 - dist)), 4)  # cosine similarity
             if score >= min_score:
                 chunks.append(
                     RetrievedChunk(
