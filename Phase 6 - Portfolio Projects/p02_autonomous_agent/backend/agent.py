@@ -38,6 +38,8 @@ def make_agent(model: str = "claude-opus-5") -> tuple:
     client = anthropic.Anthropic(
         api_key=os.environ["ANTHROPIC_API_KEY"],
         base_url="https://api.llmsrelay.com",
+        timeout=120.0,
+        max_retries=2,
     )
 
     # ── Nodes ─────────────────────────────────────────────────────────────────
@@ -47,6 +49,7 @@ def make_agent(model: str = "claude-opus-5") -> tuple:
         response = client.messages.create(
             model=state.get("model", model),
             max_tokens=2048,
+            stream=False,
             system=SYSTEM_PROMPT,
             tools=[
                 {

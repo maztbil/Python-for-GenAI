@@ -112,6 +112,17 @@ if query:
                         final_answer = data.get("answer", "")
                         status.empty()
                         answer_ph.markdown(final_answer)
+                        break
+
+                    elif event_type == "error":
+                        final_answer = data["message"]
+                        status.empty()
+                        answer_ph.error(final_answer)
+                        break
+                else:
+                    final_answer = "The backend closed the stream before returning an answer."
+                    status.empty()
+                    answer_ph.error(final_answer)
 
         except requests.exceptions.ConnectionError:
             final_answer = "❌ Cannot connect to agent backend. Start it with: `uvicorn backend.main:app --reload`"

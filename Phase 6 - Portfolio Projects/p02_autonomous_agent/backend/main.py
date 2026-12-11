@@ -1,13 +1,14 @@
 # backend/main.py
-import json
+import logging
 import time
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
+from anthropic import APIConnectionError, APIStatusError, APITimeoutError
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -18,6 +19,8 @@ from backend.agent import (
     extract_tool_calls,
     make_agent,
 )
+
+log = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -73,7 +76,7 @@ async def agent_query(req: QueryRequest):
     )
 
 
-async def run_agent_stream(query: str, session_id: str, model: str) -> AsyncGenerator[str, None]:
+async def run_agent_stream(query: str, session_id: str, model: str) -> AsyncIterator[dict]:
     """Run the agent and stream progress events as SSE."""
     agent = app.state.agent
     config = {"configurable": {"thread_id": session_id}, "recursion_limit": 2 * MAX_ITERATIONS + 2}
@@ -97,13 +100,17 @@ async def run_agent_stream(query: str, session_id: str, model: str) -> AsyncGene
                     if isinstance(content, list):
                         for block in content:
                             if isinstance(block, dict) and block.get("type") == "tool_use":
-                                yield f"data: {json.dumps({'type': 'tool_call', 'tool': block['name'], 'input': block['input']})}\n\n"
+                                yield {
+                                    "type": "tool_call",
+                                    "tool": block["name"],
+                                    "input": block["input"],
+                                }
                             elif (
                                 isinstance(block, dict)
                                 and block.get("type") == "text"
                                 and block.get("text")
                             ):
-                                yield f"data: {json.dumps({'type': 'assistant_text', 'text': block['text'][:200]})}\n\n"
+                                yield {"type": "assistant_text", "text": block["text"][:200]}
 
             elif node_name == "tools":
                 messages = node_output.get("messages", [])
@@ -113,29 +120,38 @@ async def run_agent_stream(query: str, session_id: str, model: str) -> AsyncGene
                             isinstance(result_block, dict)
                             and result_block.get("type") == "tool_result"
                         ):
-                            yield f"data: {
-                                json.dumps(
-                                    {
-                                        'type': 'tool_result',
-                                        'content': str(result_block.get('content', ''))[:300],
-                                    }
-                                )
-                            }\n\n"
+                            yield {
+                                "type": "tool_result",
+                                "content": str(result_block.get("content", ""))[:300],
+                            }
 
     # Final answer
     final_state = await agent.aget_state(config)
     answer = extract_final_answer(final_state.values.get("messages", []))
-    yield f"data: {json.dumps({'type': 'done', 'answer': answer})}\n\n"
+    yield {"type": "done", "answer": answer}
 
 
-@app.post("/agent/query/stream")
-async def agent_stream(req: QueryRequest) -> StreamingResponse:
+@app.post("/agent/query/stream", response_class=EventSourceResponse)
+async def agent_stream(req: QueryRequest) -> AsyncIterator[dict]:
     """Stream agent progress events as Server-Sent Events."""
-    return StreamingResponse(
-        run_agent_stream(req.query, req.session_id, req.model),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    try:
+        async for event in run_agent_stream(req.query, req.session_id, req.model):
+            yield event
+    except APITimeoutError:
+        log.warning("LLMSRelay request timed out")
+        yield {"type": "error", "message": "LLMSRelay took too long to respond. Try again."}
+    except APIConnectionError:
+        log.warning("Connection to LLMSRelay failed")
+        yield {
+            "type": "error",
+            "message": "The backend could not reach LLMSRelay. Check its network or proxy settings.",
+        }
+    except APIStatusError as exc:
+        log.warning("LLMSRelay returned HTTP %s", exc.status_code)
+        message = f"LLMSRelay returned HTTP {exc.status_code}. Check the provider and model settings."
+        if exc.status_code in (401, 403):
+            message = "LLMSRelay refused access. Check ANTHROPIC_API_KEY and model access."
+        yield {"type": "error", "message": message}
 
 
 @app.get("/agent/sessions/{session_id}/notes")
